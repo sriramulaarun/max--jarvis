@@ -1,0 +1,18 @@
+{
+  "name": "MAX Futuristic HUD AI",
+  "short_name": "MAX",
+  "description": "Premium glassmorphic futuristic holographic AI Companion.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#01040f",
+  "theme_color": "#00f2fe",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://img.icons8.com/nolan/512/iron-man.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

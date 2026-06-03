@@ -1,0 +1,9 @@
+Flask
+Flask-CORS
+google-generativeai
+python-dotenv
+psutil
+pyautogui
+opencv-python
+pillow
+pyperclip

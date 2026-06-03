@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS // Neural holographic interface</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00f2fe">
+    
+    <!-- Fonts: Orbitron & Rajdhani -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- Icons: FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Core Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ==========================================
+         A. FUTURISTIC BACKGROUND HUD DECORATIONS
+         ========================================== -->
+    <canvas id="particle-canvas"></canvas>
+    
+    <div class="hud-scanlines"></div>
+    <div class="hud-vignette"></div>
+    <div class="hud-glass-grid"></div>
+
+    <!-- Holographic Targets / Crosshairs -->
+    <div class="hud-crosshair target-tl"></div>
+    <div class="hud-crosshair target-tr"></div>
+    <div class="hud-crosshair target-bl"></div>
+    <div class="hud-crosshair target-br"></div>
+    
+    <div class="hud-center-sight">
+        <div class="sight-ring ring-1"></div>
+        <div class="sight-ring ring-2"></div>
+        <div class="sight-line line-h"></div>
+        <div class="sight-line line-v"></div>
+    </div>
+
+    <!-- ==========================================
+         B. SYSTEM STARTUP BOOT LOADER OVERLAY
+         ========================================== -->
+    <div class="boot-screen" id="boot-screen">
+        <div class="boot-scan-line"></div>
+        <div class="boot-container">
+            <div class="boot-header">
+                <span class="system-title">NEURAL NETWORK COMMAND SHELL v5.0</span>
+                <span class="system-time" id="boot-timestamp">SECURE CONNECT // INITIALIZED</span>
+            </div>
+            
+            <div class="boot-main">
+                <!-- Circular progressive loading gauge -->
+                <div class="boot-ring-wrapper">
+                    <svg viewBox="0 0 100 100" class="boot-svg-ring">
+                        <circle cx="50" cy="50" r="45" class="bg"></circle>
+                        <circle cx="50" cy="50" r="45" class="fg" id="boot-progress-bar"></circle>
+                    </svg>
+                    <div class="boot-percent-box">
+                        <div class="boot-pct" id="boot-percent-text">0%</div>
+                        <div class="boot-lbl">BOOTING</div>
+                    </div>
+                </div>
+
+                <!-- Scrolling kernel terminal diagnostics -->
+                <div class="boot-log-terminal">
+                    <div class="terminal-bar">
+                        <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
+                        <span class="term-title">SYSTEM_BOOT_SEQUENCE.LOG</span>
+                    </div>
+                    <div class="terminal-body" id="boot-terminal-logs">
+                        <!-- Diagnostics lines injected in app.js -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="boot-footer">
+                <div class="status-grid">
+                    <div class="stat"><span class="lbl">CREATOR:</span> <span class="val cyan">ARUN</span></div>
+                    <div class="stat"><span class="lbl">MEM_GRID:</span> <span class="val cyan">STABLE</span></div>
+                    <div class="stat"><span class="lbl">CORES:</span> <span class="val cyan">PARTITION_OK</span></div>
+                    <div class="stat"><span class="lbl">AUDIO:</span> <span class="val cyan">SYNTH_ONLINE</span></div>
+                    <div class="stat"><span class="lbl">LLM_GATEWAY:</span> <span class="val cyan">SECURE</span></div>
+                </div>
+                <div class="max-brand">JARVIS OPERATIONAL CORE</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         C. MAIN 3D APPLICATION CONTAINER
+         ========================================== -->
+    <div class="app-container app-perspective-container hidden" id="app-main-layout">
+        
+        <!-- HUD HEADER SECTION -->
+        <header class="hud-header">
+            <div class="header-left">
+                <div class="max-logo">
+                    <span class="glitch-text" data-text="J.A.R.V.I.S.">J.A.R.V.I.S.</span>
+                </div>
+                <div class="system-status-indicator">
+                    <span class="status-dot pulsed-blue" id="status-pulse"></span>
+                    <span id="status-text">SYSTEM IN STANDBY</span>
+                </div>
+                <div class="language-indicator-box" id="header-lang-indicator" title="Active Language Sector" style="display: flex; align-items: center; gap: 6px; margin-left: 15px; border-left: 1px solid var(--border-holo); padding-left: 15px; font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; color: var(--text-holo);">
+                    <span id="lang-flag-indicator">🌐</span>
+                    <span id="lang-name-indicator" style="text-transform: uppercase;">AUTO DETECT</span>
+                </div>
+            </div>
+            
+            <div class="header-center">
+                <div class="clock-display" id="hud-clock">00:00:00</div>
+                <div class="date-display" id="hud-date">MON, JUN 02 2026</div>
+            </div>
+            
+            <div class="header-right">
+                <div class="weather-widget" id="header-weather" title="Click to refresh weather">
+                    <i class="fa-solid fa-cloud-sun weather-icon" id="weather-icon"></i>
+                    <div class="weather-details">
+                        <span class="weather-temp" id="weather-temp">--°C</span>
+                        <span class="weather-loc" id="weather-location">Loading telemetry...</span>
+                    </div>
+                </div>
+                <div class="control-buttons">
+                    <button class="icon-btn" id="btn-history-toggle" title="View History Log">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </button>
+                    <button class="icon-btn" id="btn-settings-toggle" title="System Settings">
+                        <i class="fa-solid fa-sliders"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN HUD VIEWPORT - 3D PANEL COCKPIT LAYOUT -->
+        <main class="hud-main-grid">
+            
+            <!-- LEFT WING WIDGET (CPU/RAM telemetry & Notes list) -->
+            <section class="hud-panel left-panel tilt-left-view">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-gauge-high"></i> CORE HARDWARE SYSTEMS</h3>
+                    <span class="panel-sub">LIVE TELEMETRY</span>
+                </div>
+                <div class="panel-content telemetry-content">
+                    <!-- Gauge Widgets -->
+                    <div class="gauges-container">
+                        <div class="gauge-card">
+                            <div class="radial-gauge" id="cpu-gauge" style="--percent: 0;">
+                                <svg viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="40" class="bg"></circle>
+                                    <circle cx="50" cy="50" r="40" class="fg" id="cpu-gauge-circle"></circle>
+                                </svg>
+                                <span class="gauge-value" id="cpu-val">0%</span>
+                            </div>
+                            <span class="gauge-lbl">CPU UTILITY</span>
+                        </div>
+                        
+                        <div class="gauge-card">
+                            <div class="radial-gauge" id="ram-gauge" style="--percent: 0;">
+                                <svg viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="40" class="bg"></circle>
+                                    <circle cx="50" cy="50" r="40" class="fg" id="ram-gauge-circle"></circle>
+                                </svg>
+                                <span class="gauge-value" id="ram-val">0%</span>
+                            </div>
+                            <span class="gauge-lbl">RAM ALLOC</span>
+                        </div>
+                        
+                        <div class="gauge-card">
+                            <div class="radial-gauge" id="battery-gauge" style="--percent: 0;">
+                                <svg viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="40" class="bg"></circle>
+                                    <circle cx="50" cy="50" r="40" class="fg" id="battery-gauge-circle"></circle>
+                                </svg>
+                                <span class="gauge-value" id="battery-val">--%</span>
+                            </div>
+                            <span class="gauge-lbl" id="battery-status-lbl">BATTERY CELLS</span>
+                        </div>
+                    </div>
+
+                    <!-- System Info Panel -->
+                    <div class="sys-metrics-box">
+                        <div class="metric-row">
+                            <span class="lbl">HOST PLATFORM:</span>
+                            <span class="val" id="sys-platform">WINDOWS ENGINE</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="lbl">SYSTEM UPTIME:</span>
+                            <span class="val" id="sys-uptime">0h 0m</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="lbl">STORAGE CELL:</span>
+                            <span class="val" id="sys-disk">-- GB / -- GB</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Camera Viewport Widget -->
+                    <div class="hud-panel-subsection" style="margin-top: 18px; border-top: 1px dashed rgba(0, 242, 254, 0.2); padding-top: 15px;">
+                        <div class="panel-header section-header" style="margin-bottom: 10px;">
+                            <h3><i class="fa-solid fa-camera"></i> CAMERA TELEMETRY</h3>
+                            <button class="panel-action-btn" id="btn-camera-toggle" title="Toggle Webcam Feed">
+                                <i class="fa-solid fa-power-off"></i> LINK
+                            </button>
+                        </div>
+                        <div class="camera-viewport-box hidden" id="hud-camera-box" style="position: relative; width: 100%; height: 160px; border: 1px solid var(--color-cyan); border-radius: 4px; overflow: hidden; background: #000; box-shadow: 0 0 15px rgba(0, 242, 254, 0.1); margin-bottom: 15px;">
+                            <video id="webcam-stream-node" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+                            <canvas id="webcam-overlay-canvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>
+                            <div class="camera-actions" style="position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px;">
+                                <button class="camera-mini-btn" id="btn-qr-scan" title="Scan QR Code" style="background: rgba(0,0,0,0.65); border: 1px solid var(--color-cyan); color: #fff; padding: 4px 8px; border-radius: 4px; font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; cursor: pointer; display: flex; align-items: center; gap: 4px;"><i class="fa-solid fa-qrcode"></i> SCAN</button>
+                                <button class="camera-mini-btn" id="btn-snap-photo" title="Snap Photo" style="background: rgba(0,0,0,0.65); border: 1px solid var(--color-cyan); color: #fff; padding: 4px 8px; border-radius: 4px; font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; cursor: pointer; display: flex; align-items: center; gap: 4px;"><i class="fa-solid fa-camera-retro"></i> SNAP</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Note-Taking Component -->
+                <div class="notes-section">
+                    <div class="panel-header section-header">
+                        <h3><i class="fa-solid fa-receipt"></i> DATA MEMORANDUMS</h3>
+                        <button class="panel-action-btn" id="btn-add-note" title="New memorandum">
+                            <i class="fa-solid fa-plus"></i> ADD
+                        </button>
+                    </div>
+                    
+                    <div class="note-composer hidden" id="note-composer">
+                        <input type="text" id="note-title-input" placeholder="MEMORANDUM SIGNATURE..." />
+                        <textarea id="note-content-input" placeholder="Record raw input data here..."></textarea>
+                        <div class="composer-actions">
+                            <button class="composer-btn cancel" id="btn-cancel-note"><i class="fa-solid fa-xmark"></i> CANCEL</button>
+                            <button class="composer-btn save" id="btn-save-note"><i class="fa-solid fa-check"></i> SAVE</button>
+                        </div>
+                    </div>
+
+                    <div class="notes-list" id="notes-list-container">
+                        <div class="list-placeholder">No memorandums initialized in local sectors.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTER WING (Holographic projection core & audio transcript visual) -->
+            <section class="hud-panel center-panel">
+                <div class="orb-telemetry-overlay">
+                    <div class="diag-line top-left"></div>
+                    <div class="diag-line top-right"></div>
+                    <div class="diag-line bottom-left"></div>
+                    <div class="diag-line bottom-right"></div>
+                    <div class="top-sensor">SENSORS: ACTIVE // WAKE PHRASE: "HEY MAX" (OR "HEY JARVIS")</div>
+                </div>
+
+                <div class="orb-container-outer">
+                    <!-- High-tech HUD orbital frames -->
+                    <div class="hologram-circle outer-ring fast-reverse"></div>
+                    <div class="hologram-circle middle-ring slow-forward"></div>
+                    <div class="hologram-circle inner-ring fast-forward"></div>
+                    
+                    <!-- Pulsing Central Orb -->
+                    <div class="max-core-orb" id="max-orb">
+                        <div class="core-pulse-1"></div>
+                        <div class="core-pulse-2"></div>
+                        <div class="core-center">
+                            <div class="core-logo">
+                                <i class="fa-solid fa-radiation"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Glowing Tick Indicators -->
+                    <div class="telemetry-ticks">
+                        <span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                <!-- Canvas wave panel -->
+                <div class="waveform-box">
+                    <canvas id="waveform-canvas"></canvas>
+                    <div class="voice-transcript-bubble" id="live-speech-bubble">
+                        <i class="fa-solid fa-microphone-lines pulse-cyan"></i>
+                        <span id="live-speech-text">SAY "HEY JARVIS" TO ACTIVATE LINK</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT WING WIDGET (Chat logs console terminal) -->
+            <section class="hud-panel right-panel tilt-right-view">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-terminal"></i> TRANSMISSION LOGS</h3>
+                    <span class="panel-sub" id="chat-telemetry-mode">SECURE CHANNEL // DIRECT LINK</span>
+                </div>
+                
+                <div class="chat-log-viewport" id="chat-messages-container">
+                    <div class="chat-message model">
+                        <div class="message-sender">JARVIS LOG // INITIALIZED</div>
+                        <div class="message-bubble">
+                            Welcome, boss. Dynamic holographics are active. Central particle grids calibrated. Wake word recognition modules stand at hot standby. Say <strong>"Hey Jarvis"</strong> or click the arc reactor core to coordinate neural links.
+                        </div>
+                        <div class="message-timestamp">08:00:00</div>
+                    </div>
+                <!-- Uploaded Files Preview Area -->
+                <div id="chat-uploaded-files-preview" class="uploaded-files-preview hidden" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; background: rgba(0, 10, 20, 0.5); border: 1px solid var(--border-holo); border-bottom: none; border-radius: 4px 4px 0 0; margin-top: 10px;"></div>
+
+                <!-- Console Input -->
+                <div class="console-input-area">
+                    <div class="input-glow-bar"></div>
+                    <div class="console-prompt">&gt;</div>
+                    <input type="text" id="chat-text-input" placeholder="Type command query..." autocomplete="off" />
+                    
+                    <!-- Microphone triggers -->
+                    <button class="voice-trigger-btn" id="btn-mic-trigger" title="Voice dictation link">
+                        <i class="fa-solid fa-microphone" id="mic-icon"></i>
+                        <span class="glow-ring"></span>
+                    </button>
+                    
+                    <button class="send-trigger-btn" id="btn-send-message" title="Transmit Link">
+                        <i class="fa-solid fa-location-arrow"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- REMINDERS BOTTOM TAPE -->
+        <footer class="hud-footer">
+            <div class="reminders-overview">
+                <div class="section-title">
+                    <i class="fa-solid fa-bell"></i> SYSTEM REMINDERS
+                </div>
+                
+                <div class="reminder-quick-add">
+                    <input type="text" id="rem-text-input" placeholder="Reminder topic..." />
+                    <input type="datetime-local" id="rem-time-input" />
+                    <button id="btn-add-reminder"><i class="fa-solid fa-calendar-plus"></i></button>
+                </div>
+
+                <div class="reminders-marquee" id="reminders-marquee-container">
+                    <div class="reminder-item-ticker">No upcoming schedules registered in central database.</div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==========================================
+         D. MODAL OVERLAYS (Holographic Glassmorphic)
+         ========================================== -->
+         
+    <!-- Settings modal -->
+    <div class="hud-modal-overlay hidden" id="modal-settings">
+        <div class="hud-modal-box">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-sliders"></i> CORE PARAMETER TUNING</h2>
+                <button class="modal-close" id="btn-close-settings"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="settings-group">
+                    <label class="setting-label">GOOGLE GEMINI AI ACCESS KEY</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" id="cfg-gemini-key" placeholder="Enter standard GEMINI_API_KEY..." />
+                    </div>
+                    <span class="setting-help">Overrides local host .env keys dynamically. Saved locally in browser secure vaults.</span>
+                </div>
+
+                <div class="settings-group">
+                    <label class="setting-label">WEATHER TELEMETRY TARGET</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <input type="text" id="cfg-weather-location" placeholder="City name (e.g. London, Mumbai, New York)" />
+                    </div>
+                </div>
+
+                <div class="settings-group-row">
+                    <div class="settings-group">
+                        <label class="setting-label">SPEECH SYNTHESIS ENGINE (TTS)</label>
+                        <select id="cfg-tts-voice" class="custom-select">
+                            <option value="default">Default OS Engine</option>
+                        </select>
+                    </div>
+                    <div class="settings-group">
+                        <label class="setting-label">TTS AUDIO SPEED</label>
+                        <input type="range" id="cfg-tts-rate" min="0.5" max="1.5" step="0.1" value="1.0" class="custom-slider" />
+                        <span class="slider-val" id="cfg-tts-rate-val">1.0x</span>
+                    </div>
+                </div>
+
+                <div class="settings-group-row">
+                    <div class="settings-group">
+                        <label class="setting-label">MAX VOICE PERSONALITY PACK</label>
+                        <div style="display: flex; gap: 8px;">
+                            <select id="cfg-jarvis-personality" class="custom-select" style="flex: 1;">
+                                <!-- Injected dynamically in ui.js -->
+                            </select>
+                            <button id="btn-preview-voice" class="panel-action-btn" style="height: 38px; padding: 0 14px; font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 242, 254, 0.1); border: 1px solid var(--border-holo); color: #fff; border-radius: 4px; cursor: pointer; transition: all 0.3s ease;"><i class="fa-solid fa-volume-high"></i> PREVIEW</button>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <label class="setting-label">JARVIS ASSISTANT LANGUAGE</label>
+                        <select id="cfg-jarvis-lang" class="custom-select">
+                            <!-- Injected dynamically in ui.js -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-group-row">
+                    <div class="settings-group">
+                        <label class="setting-label">VOICE GENDER PROFILE</label>
+                        <select id="cfg-voice-gender" class="custom-select">
+                            <option value="female">Female (Standard)</option>
+                            <option value="male">Male (Alternate)</option>
+                        </select>
+                    </div>
+                    <div class="settings-group">
+                        <label class="setting-label">ROBOT EFFECTS COGNITION</label>
+                        <div class="settings-group-checkbox" style="margin-top: 8px;">
+                            <input type="checkbox" id="cfg-robot-voice-effect" />
+                            <label for="cfg-robot-voice-effect" style="color: var(--text-secondary); font-size: 0.78rem; margin-left: 6px; cursor: pointer;">
+                                <strong>ROBOT SOUND EFFECT OVERLAY</strong> (detune ring modulation)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group-row">
+                    <div class="settings-group">
+                        <label class="setting-label">HOLOGRAPHIC HUD COLOR THEME</label>
+                        <select id="cfg-hud-theme" class="custom-select">
+                            <option value="holographic-cyan">Space Navy // Neon Cyan</option>
+                            <option value="amber-gold">Industrial Grid // Stark Gold</option>
+                            <option value="emerald-green">Matrix Core // Tech Green</option>
+                            <option value="crimson-red">Danger Matrix // Crimson Red</option>
+                            <option value="royal-purple">Quantum Nebula // Royal Purple</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-group-checkbox">
+                    <input type="checkbox" id="cfg-wake-word-enabled" checked />
+                    <label for="cfg-wake-word-enabled">
+                        <strong>ENABLE HANDS-FREE WAKE SYSTEM</strong> (Continually monitors for "Hey Max" / "Hey Jarvis")
+                    </label>
+                </div>
+                <div class="settings-group-checkbox">
+                    <input type="checkbox" id="cfg-sound-effects" checked />
+                    <label for="cfg-sound-effects">
+                        <strong>ENABLE COGNITIVE SYSTEM SFX CHIMES</strong>
+                    </label>
+                </div>
+
+                <!-- Real-Time Performance Diagnostics Dashboard -->
+                <div class="settings-group" style="border-top: 1px dashed var(--border-holo); margin-top: 15px; padding-top: 15px;">
+                    <label class="setting-label" style="color: var(--color-cyan);"><i class="fa-solid fa-gauge-high"></i> SYSTEM PERFORMANCE DIAGNOSTICS</label>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px;">
+                        <div style="background: rgba(0, 242, 254, 0.05); border: 1px solid var(--border-holo); padding: 8px; border-radius: 4px; text-align: center; font-family: 'Share Tech Mono', monospace;">
+                            <div style="font-size: 0.65rem; color: var(--text-secondary);">COMMAND DELAY</div>
+                            <div id="perf-cmd-latency" style="font-size: 1.1rem; color: #fff; font-weight: bold; margin-top: 4px;">0ms</div>
+                        </div>
+                        <div style="background: rgba(0, 242, 254, 0.05); border: 1px solid var(--border-holo); padding: 8px; border-radius: 4px; text-align: center; font-family: 'Share Tech Mono', monospace;">
+                            <div style="font-size: 0.65rem; color: var(--text-secondary);">API ROUND-TRIP</div>
+                            <div id="perf-api-rtt" style="font-size: 1.1rem; color: #fff; font-weight: bold; margin-top: 4px;">0ms</div>
+                        </div>
+                        <div style="background: rgba(0, 242, 254, 0.05); border: 1px solid var(--border-holo); padding: 8px; border-radius: 4px; text-align: center; font-family: 'Share Tech Mono', monospace;">
+                            <div style="font-size: 0.65rem; color: var(--text-secondary);">STT DETECT LATENCY</div>
+                            <div id="perf-stt-latency" style="font-size: 1.1rem; color: #fff; font-weight: bold; margin-top: 4px;">0ms</div>
+                        </div>
+                        <div style="background: rgba(0, 242, 254, 0.05); border: 1px solid var(--border-holo); padding: 8px; border-radius: 4px; text-align: center; font-family: 'Share Tech Mono', monospace;">
+                            <div style="font-size: 0.65rem; color: var(--text-secondary);">DISPLAY FPS</div>
+                            <div id="perf-fps" style="font-size: 1.1rem; color: #fff; font-weight: bold; margin-top: 4px;">60</div>
+                        </div>
+                    </div>
+                    <!-- Performance logs terminal inside modal -->
+                    <div style="background: rgba(0, 10, 20, 0.65); border: 1px solid var(--border-holo); border-radius: 4px; height: 90px; overflow-y: auto; font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; color: var(--color-cyan); padding: 6px; margin-top: 10px; line-height: 1.25;" id="perf-diagnostics-logs">
+                        &gt; SYSTEM MONITOR: ACTIVE STANDBY // ALL telemetry grids stable.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="composer-btn cancel" id="btn-reset-settings"><i class="fa-solid fa-rotate-left"></i> RESET ALL</button>
+                <button class="composer-btn save" id="btn-save-settings"><i class="fa-solid fa-floppy-disk"></i> COMMIT CHANGES</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History modal -->
+    <div class="hud-modal-overlay hidden" id="modal-history">
+        <div class="hud-modal-box history-modal-box">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> ARCHIVAL TRANSCRIPT ARCHIVES</h2>
+                <button class="modal-close" id="btn-close-history"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body history-body">
+                <div class="history-actions-bar">
+                    <button class="composer-btn cancel" id="btn-clear-history"><i class="fa-solid fa-trash-can"></i> WIPE TRANSMISSION ARCHIVE</button>
+                    <button class="composer-btn save" id="btn-download-history"><i class="fa-solid fa-file-arrow-down"></i> EXPORT TO LOCAL STORAGE</button>
+                </div>
+                
+                <div class="history-log-list" id="modal-history-list">
+                    <!-- Log entries loaded from app storage -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast elements -->
+    <div class="hud-toast hidden" id="hud-toast-alert">
+        <i class="fa-solid fa-triangle-exclamation toast-icon" id="toast-icon"></i>
+        <div class="toast-text">
+            <div class="toast-title" id="toast-title">SYSTEM ALERT</div>
+            <div class="toast-desc" id="toast-desc">Arc reactor linking successful.</div>
+        </div>
+    </div>
+
+    <!-- Drag-and-drop overlay -->
+    <div id="drag-drop-overlay" class="hud-modal-overlay hidden" style="background: rgba(0, 10, 20, 0.85); z-index: 10000; pointer-events: none;">
+        <div class="drag-drop-box" style="border: 2px dashed var(--color-cyan); padding: 40px; border-radius: 8px; text-align: center; font-family: 'Share Tech Mono', monospace; color: #fff; box-shadow: 0 0 30px rgba(0, 242, 254, 0.25); pointer-events: none; background: rgba(0,0,0,0.85);">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 3rem; color: var(--color-cyan); margin-bottom: 15px; animation: bounce 1.5s infinite;"></i>
+            <h2 style="font-family: 'Orbitron', sans-serif; letter-spacing: 2px;">DROP COGNITIVE DATA</h2>
+            <p style="margin-top: 10px; color: var(--text-secondary); font-size: 0.85rem;">MAX MULTIMODAL INGESTION ROUTINE ACTIVE</p>
+        </div>
+    </div>
+
+    <!-- Core Javascript Scripts -->
+    <script src="js/language_manager.js"></script>
+    <script src="js/voice_manager.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/command_processor.js"></script>
+    <script src="js/speech.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
